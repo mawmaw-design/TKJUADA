@@ -1,0 +1,1562 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Troubleshooting PC - Full Motion & Fullscreen</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Permanent+Marker&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <style>
+      /* ==========================================================================
+           1. THE SETUP & PRESENTATION MODE (FULLSCREEN READY)
+           ========================================================================== */
+      * {
+        box-sizing: border-box;
+      }
+      p {
+        margin: 0;
+        margin-bottom: 15px;
+      }
+
+      body {
+        background-color: #030305;
+        background-image:
+          radial-gradient(
+            circle at 50% 50%,
+            rgba(0, 240, 255, 0.04) 2px,
+            transparent 2px
+          ),
+          linear-gradient(rgba(255, 0, 124, 0.03) 1px, transparent 1px);
+        background-size:
+          30px 30px,
+          100% 4px;
+        margin: 0;
+        overflow: hidden; /* Hide scrollbars for app-like feel */
+        color: #e2e8f0;
+        font-family: "Kalam", cursive;
+      }
+
+      #app-wrapper {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+      }
+
+      #presentation-area {
+        width: 1280px;
+        height: 720px;
+        position: relative;
+        perspective: 1000px;
+        transform-origin: center center;
+        /* Note: Scale will be handled by JS to fit screen perfectly */
+      }
+
+      /* ==========================================================================
+           2. SLIDE & TRANSITION ANIMATIONS (THE MOTION)
+           ========================================================================== */
+      .slide-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        align-items: center;
+        background-color: #0a0a0f;
+        border: 4px solid #333;
+        box-shadow:
+          15px 15px 0px rgba(0, 0, 0, 0.9),
+          inset 0 0 40px rgba(0, 240, 255, 0.05);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        width: 100%;
+        justify-content: center;
+        overflow: hidden;
+        padding: 60px;
+        clip-path: polygon(1% 0, 100% 1%, 99% 100%, 0 99%);
+
+        /* Hidden State */
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+        z-index: 1;
+      }
+
+      /* Active State triggers the Glitch Entry */
+      .slide-container.active {
+        opacity: 1;
+        pointer-events: auto;
+        visibility: visible;
+        z-index: 2;
+        animation: slide-glitch-entry 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94)
+          forwards;
+      }
+
+      @keyframes slide-glitch-entry {
+        0% {
+          opacity: 0;
+          transform: scale(0.85) translateZ(-200px) rotateX(10deg) skewX(5deg);
+          filter: contrast(200%) hue-rotate(90deg) blur(10px);
+        }
+        40% {
+          opacity: 0.5;
+          transform: scale(1.05) translateZ(50px) rotateX(-2deg) skewX(-2deg);
+          filter: contrast(150%) hue-rotate(-90deg) blur(2px);
+        }
+        60% {
+          opacity: 0.8;
+          transform: scale(0.98) translateZ(-10px) rotateX(1deg) skewX(0);
+          filter: contrast(120%) hue-rotate(45deg) blur(0px);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateZ(0) rotateX(0deg) skewX(0);
+          filter: contrast(100%) hue-rotate(0deg);
+        }
+      }
+
+      /* Continuous Glitch for Titles */
+      .glitch-anim {
+        color: #fff;
+        letter-spacing: 3px;
+        animation: continuous-glitch 4s infinite alternate-reverse;
+      }
+
+      @keyframes continuous-glitch {
+        0%,
+        14%,
+        16%,
+        100% {
+          transform: skew(0deg);
+          text-shadow:
+            5px 0 0 rgba(255, 0, 124, 0.8),
+            -5px 0 0 rgba(0, 240, 255, 0.8);
+        }
+        15% {
+          transform: skew(-5deg) translate(-2px, 2px);
+          text-shadow:
+            -5px 4px 0 #ff007c,
+            5px -4px 0 #00f0ff;
+        }
+        50%,
+        54%,
+        56% {
+          transform: skew(0deg);
+          text-shadow:
+            5px 0 0 rgba(255, 0, 124, 0.8),
+            -5px 0 0 rgba(0, 240, 255, 0.8);
+        }
+        55% {
+          transform: skew(3deg) translate(2px, -2px);
+          text-shadow:
+            5px -4px 0 #e0ff00,
+            -5px 4px 0 #ff007c;
+        }
+      }
+
+      /* Staggered Text & Element Animations */
+      .active .stagger-el {
+        opacity: 0;
+        animation: pop-up-fade 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275)
+          forwards;
+      }
+
+      .active .stagger-delay-1 {
+        animation-delay: 0.2s;
+      }
+      .active .stagger-delay-2 {
+        animation-delay: 0.4s;
+      }
+      .active .stagger-delay-3 {
+        animation-delay: 0.6s;
+      }
+      .active .stagger-delay-4 {
+        animation-delay: 0.8s;
+      }
+      .active .stagger-delay-5 {
+        animation-delay: 1s;
+      }
+
+      @keyframes pop-up-fade {
+        0% {
+          opacity: 0;
+          transform: translateY(30px) scale(0.95);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      /* ==========================================================================
+           3. UI CONTROLS & BADGES
+           ========================================================================== */
+      .presenter-badge {
+        position: absolute;
+        top: 30px;
+        left: 30px;
+        background: rgba(10, 10, 15, 0.95);
+        color: #00f0ff;
+        border: 2px dashed #ff007c;
+        padding: 8px 15px;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 18px;
+        z-index: 100;
+        transform: rotate(-1.5deg);
+        box-shadow: 4px 4px 0px #39ff14;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .presenter-badge i {
+        color: #e0ff00;
+      }
+
+      #ui-controls {
+        position: absolute;
+        bottom: 30px;
+        right: 30px;
+        display: flex;
+        gap: 15px;
+        z-index: 1000;
+      }
+
+      .btn-ui {
+        background: #0a0a0f;
+        color: #00f0ff;
+        border: 3px solid #ff007c;
+        padding: 12px 25px;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 22px;
+        cursor: pointer;
+        box-shadow: 4px 4px 0px #00f0ff;
+        transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .btn-ui:hover {
+        transform: translate(-3px, -3px) scale(1.05);
+        box-shadow: 7px 7px 0px #e0ff00;
+        color: #e0ff00;
+        border-color: #39ff14;
+      }
+
+      .btn-ui:active {
+        transform: translate(2px, 2px);
+        box-shadow: 0px 0px 0px #e0ff00;
+      }
+
+      #fullscreen-btn {
+        position: absolute;
+        top: 30px;
+        right: 30px;
+        z-index: 1000;
+        padding: 12px 15px;
+      }
+
+      #slide-counter {
+        position: absolute;
+        bottom: 40px;
+        left: 40px;
+        color: #39ff14;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 26px;
+        z-index: 1000;
+        text-shadow: 2px 2px 0px #000;
+        background: rgba(0, 0, 0, 0.5);
+        padding: 5px 15px;
+        border: 2px solid #333;
+      }
+
+      /* ==========================================================================
+           4. TYPOGRAPHY & CONTAINERS
+           ========================================================================== */
+      .slide-container h1,
+      .slide-container h2,
+      .slide-container h3 {
+        font-family: "Permanent Marker", cursive;
+        text-transform: uppercase;
+        margin: 0;
+        line-height: 1.1;
+      }
+      .slide-container h1 {
+        font-size: 85px;
+      }
+      .slide-container h3 {
+        font-size: 32px;
+        color: #e0ff00;
+      }
+
+      .slide-title {
+        background: #e0ff00;
+        color: #030305 !important;
+        padding: 12px 30px;
+        border: 4px solid #00f0ff;
+        box-shadow: 8px 8px 0px #ff007c;
+        font-size: 45px;
+        display: inline-block;
+        transform: rotate(-1.5deg);
+        margin-bottom: 40px;
+        align-self: flex-start;
+      }
+
+      .slide-container p,
+      .slide-container li {
+        font-size: 26px;
+        line-height: 1.4;
+        font-weight: 700;
+      }
+      .subtitle {
+        font-family: "Share Tech Mono", monospace;
+        color: #00f0ff;
+        font-size: 28px;
+        text-shadow: 2px 2px 0px #ff007c;
+        margin: 15px 0;
+        transform: rotate(1deg);
+        background: rgba(0, 0, 0, 0.6);
+        padding: 5px 15px;
+        display: inline-block;
+      }
+
+      /* Chaos Containers */
+      .chaos-box {
+        background-color: rgba(15, 15, 20, 0.95);
+        border: 4px solid #00f0ff;
+        padding: 35px;
+        position: relative;
+        box-shadow: -10px 10px 0px rgba(255, 0, 124, 1);
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.3s ease;
+      }
+      .chaos-box:hover {
+        transform: translateY(-5px);
+        box-shadow: -15px 15px 0px rgba(255, 0, 124, 1);
+      }
+      .chaos-box::before {
+        content: "[SYS]";
+        position: absolute;
+        top: -20px;
+        left: -10px;
+        color: #030305;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 20px;
+        background: #e0ff00;
+        padding: 2px 10px;
+        border: 2px solid #00f0ff;
+      }
+      .blob-box {
+        background-color: rgba(20, 10, 30, 0.95);
+        border: 5px dashed #ff007c;
+        border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+        padding: 60px;
+        box-shadow:
+          0 0 30px rgba(255, 0, 124, 0.3),
+          inset 0 0 20px rgba(255, 0, 124, 0.2);
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        transition: all 0.4s ease;
+      }
+      .blob-box:hover {
+        border-radius: 50% 50% 40% 60% / 60% 40% 70% 30%;
+        transform: scale(1.02);
+      }
+
+      .chaos-box.alt-1 {
+        border-color: #ff007c;
+        box-shadow: -10px 10px 0px rgba(0, 240, 255, 1);
+      }
+      .chaos-box.alt-1:hover {
+        box-shadow: -15px 15px 0px rgba(0, 240, 255, 1);
+      }
+      .chaos-box.alt-2 {
+        border-color: #e0ff00;
+        box-shadow: -10px 10px 0px rgba(57, 255, 20, 1);
+      }
+      .chaos-box.alt-2:hover {
+        box-shadow: -15px 15px 0px rgba(57, 255, 20, 1);
+      }
+      .chaos-box.alt-3 {
+        border-color: #39ff14;
+        box-shadow: -10px 10px 0px rgba(224, 255, 0, 1);
+      }
+      .chaos-box.alt-3:hover {
+        box-shadow: -15px 15px 0px rgba(224, 255, 0, 1);
+      }
+
+      /* ==========================================================================
+           5. LAYOUTS
+           ========================================================================== */
+      .content-area {
+        align-items: flex-start;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        width: 100%;
+      }
+      .title-layout {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .two-column {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 50px;
+        width: 100%;
+      }
+      .two-column.tiled > div {
+        display: flex;
+        flex-direction: column;
+      }
+      ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      li {
+        margin-bottom: 20px;
+        padding-left: 45px;
+        position: relative;
+      }
+      li::before {
+        content: ">>";
+        color: #39ff14;
+        position: absolute;
+        left: 0;
+        top: -2px;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 28px;
+      }
+
+      .image-wrapper {
+        border: 4px solid #e0ff00;
+        height: 380px;
+        width: 100%;
+        overflow: hidden;
+        box-shadow: 10px 10px 0px rgba(255, 0, 124, 1);
+        background: #000;
+        transform: rotate(1deg);
+        transition: transform 0.4s;
+      }
+      .image-wrapper:hover {
+        transform: rotate(-1deg) scale(1.02);
+      }
+      .image-wrapper img {
+        height: 100%;
+        width: 100%;
+        object-fit: cover;
+        filter: contrast(130%) brightness(85%) saturate(120%);
+        transition: filter 0.3s;
+      }
+      .image-wrapper:hover img {
+        filter: contrast(110%) brightness(100%) saturate(100%);
+      }
+      .two-column .image-wrapper img {
+        object-fit: contain;
+      }
+
+      .tiled-content {
+        display: flex;
+        gap: 40px;
+        justify-content: center;
+        width: 100%;
+      }
+      .tile {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        text-align: left;
+      }
+      .tile .icon {
+        font-size: 50px;
+        margin-bottom: 25px;
+        color: #00f0ff;
+        text-shadow: 4px 4px 0px rgba(255, 0, 124, 0.5);
+      }
+      .image-tile {
+        flex: 1;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+      }
+      .image-tile .image-wrapper {
+        height: 200px;
+        margin-bottom: 20px;
+        box-shadow: 6px 6px 0px rgba(255, 0, 124, 1);
+      }
+
+      .section-title-layout {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        justify-content: center;
+        text-align: center;
+        width: 100%;
+        align-items: center;
+      }
+
+      .slide-container.bleed-image-layout {
+        display: grid;
+        gap: 0;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 0;
+        border: 4px solid #ff007c;
+        clip-path: none;
+      }
+      .slide-container.bleed-image-layout > .content-container {
+        padding: 60px 40px 60px 60px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+      }
+      .slide-container.bleed-image-layout > .image-container {
+        height: 720px;
+        overflow: hidden;
+        width: 100%;
+      }
+      .slide-container.bleed-image-layout img.bleed-image-side {
+        height: 720px;
+        object-fit: cover;
+        object-position: center;
+        width: 100%;
+        border-left: 8px dashed #00f0ff;
+        filter: contrast(140%) hue-rotate(15deg);
+      }
+      .bleed-text-side li::before {
+        content: "[!]";
+        color: #ff007c;
+      }
+
+      .highlight-numbers-layout > div:first-child {
+        flex: 0 0 45%;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        transform: rotate(-3deg);
+      }
+      .highlight-numbers-layout .number {
+        color: #ff007c;
+        font-size: 140px;
+        font-family: "Permanent Marker", cursive;
+        line-height: 1;
+        text-shadow:
+          6px 6px 0 #00f0ff,
+          -3px -3px 0 #e0ff00;
+      }
+      .highlight-numbers-layout .number-label {
+        font-size: 30px;
+        color: #030305;
+        background: #e0ff00;
+        padding: 5px 20px;
+        border: 3px solid #00f0ff;
+        margin-top: 15px;
+        font-family: "Share Tech Mono", monospace;
+      }
+
+      .qa-layout {
+        margin: 0 auto;
+        text-align: center;
+        width: 100%;
+        align-self: center;
+      }
+      .qa-layout h2 {
+        font-size: 110px;
+        margin-bottom: 20px;
+        color: #e0ff00;
+        text-shadow: 6px 6px 0 #ff007c;
+      }
+
+      /* ==========================================================================
+           6. INTERACTIVE TOOLTIPS
+           ========================================================================== */
+      .tech-tip {
+        position: relative;
+        display: inline-block;
+        color: #ff007c;
+        font-family: "Share Tech Mono", monospace;
+        border-bottom: 3px dashed #00f0ff;
+        cursor: help;
+        background: rgba(0, 240, 255, 0.1);
+        padding: 0 5px;
+        transition: all 0.2s ease;
+      }
+      .tech-tip .tip-box {
+        visibility: hidden;
+        width: 380px;
+        background-color: #030305;
+        color: #e2e8f0;
+        text-align: left;
+        border: 4px solid #e0ff00;
+        padding: 20px;
+        position: absolute;
+        z-index: 999;
+        bottom: 140%;
+        left: 50%;
+        transform: translateX(-50%);
+        box-shadow: 8px 8px 0px #00f0ff;
+        font-family: "Kalam", cursive;
+        font-size: 22px;
+        line-height: 1.3;
+        opacity: 0;
+        transition:
+          opacity 0.2s ease,
+          bottom 0.2s ease;
+      }
+      .tech-tip:hover {
+        background: rgba(255, 0, 124, 0.2);
+      }
+      .tech-tip:hover .tip-box {
+        visibility: visible;
+        opacity: 1;
+        bottom: 130%;
+      }
+      .tech-tip .tip-box::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        margin-left: -10px;
+        border-width: 10px;
+        border-style: solid;
+        border-color: #e0ff00 transparent transparent transparent;
+      }
+      .tip-title {
+        display: block;
+        color: #00f0ff;
+        font-family: "Permanent Marker", cursive;
+        font-size: 26px;
+        margin-bottom: 8px;
+        border-bottom: 2px solid #ff007c;
+        padding-bottom: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app-wrapper">
+      <button
+        id="fullscreen-btn"
+        class="btn-ui"
+        onclick="toggleFullscreen()"
+        title="Toggle Fullscreen"
+      >
+        <i class="fa-solid fa-expand"></i>
+      </button>
+      <div id="slide-counter">1 / 15</div>
+
+      <div id="presentation-area">
+        <!-- Slide 1: Title_Slide -->
+        <div class="slide-container active" id="slide1">
+          <div class="presenter-badge stagger-el stagger-delay-1">
+            <i class="fa-solid fa-users"></i> MAULANA ALFI & MUHAMMAD SULTHAN
+          </div>
+          <div class="title-layout chaos-box alt-1 stagger-el stagger-delay-2">
+            <h1 class="glitch-anim" style="font-size: 100px">
+              TROUBLESHOOTING
+            </h1>
+            <p
+              class="subtitle stagger-el stagger-delay-3"
+              style="
+                font-size: 36px;
+                background: #00f0ff;
+                color: #030305 !important;
+              "
+            >
+              // CHAOS EDITION //
+            </p>
+            <p
+              class="stagger-el stagger-delay-4"
+              style="
+                color: #e0ff00;
+                font-family: &quot;Share Tech Mono&quot;, monospace;
+                margin-top: 30px;
+                font-size: 24px;
+              "
+            >
+              [ SENI MENDETEKSI & MEMPERBAIKI GLITCH ]
+            </p>
+            <p
+              class="stagger-el stagger-delay-5"
+              style="font-size: 16px; color: #aaa; margin-top: 20px"
+            >
+              (Gunakan Panah Kanan/Kiri, Spasi, atau Tombol untuk Navigasi)
+            </p>
+          </div>
+        </div>
+
+        <!-- Slide 2: Pengantar -->
+        <div class="slide-container" id="slide2">
+          <div class="presenter-badge">
+            <i class="fa-solid fa-users"></i> IKHSANUL FATA & MOHD. NAUVAL FAHMY
+          </div>
+          <div class="section-title-layout">
+            <div
+              class="blob-box stagger-el stagger-delay-1"
+              style="width: 850px; height: 500px"
+            >
+              <h2
+                class="glitch-anim stagger-el stagger-delay-2"
+                style="
+                  font-size: 60px;
+                  color: #00f0ff;
+                  text-shadow: 4px 4px 0 #ff007c;
+                "
+              >
+                Apa Itu Troubleshooting?
+              </h2>
+              <p
+                class="stagger-el stagger-delay-3"
+                style="font-size: 30px; margin-top: 30px; color: #fff"
+              >
+                Bukan sekadar "benerin komputer rusak". Ini adalah
+                <span style="color: #e0ff00"
+                  >Seni Pemecahan Masalah Sistematis</span
+                >.
+              </p>
+              <p
+                class="stagger-el stagger-delay-4"
+                style="font-size: 26px; color: #aaa"
+              >
+                Sebuah pola pikir detektif untuk menemukan akar masalah (root
+                cause) dari sebuah anomali dengan mengeliminasi variabel satu
+                per satu secara terstruktur.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 3: Analogi -->
+        <div class="slide-container" id="slide3">
+          <div class="presenter-badge">
+            <i class="fa-solid fa-users"></i> ALIL FAZILLAH & FAHRI ALPARISI
+          </div>
+          <h2 class="slide-title stagger-el stagger-delay-1">
+            Analogi: Metodologi Detektif
+          </h2>
+          <div class="content-area">
+            <div class="two-column">
+              <div class="chaos-box alt-3 stagger-el stagger-delay-2">
+                <p
+                  style="
+                    color: #00f0ff;
+                    font-family: &quot;Share Tech Mono&quot;;
+                  "
+                >
+                  Berlaku di IT, Medis, Otomotif & Bisnis!
+                </p>
+                <ul>
+                  <li class="stagger-el stagger-delay-3">
+                    <strong>1. Observasi (TKP):</strong> Kumpulkan bukti/gejala
+                    awal (Layar mati? Bau gosong?).
+                  </li>
+                  <li class="stagger-el stagger-delay-4">
+                    <strong>2. Isolasi (Tersangka):</strong> Kerucutkan masalah.
+                    Apakah ini software atau hardware?
+                  </li>
+                  <li class="stagger-el stagger-delay-5">
+                    <strong>3. Eksekusi (Tindakan):</strong> Beri perbaikan
+                    (Ganti komponen / Install ulang).
+                  </li>
+                  <li class="stagger-el stagger-delay-5">
+                    <strong>4. Validasi:</strong> Test drive sistem. Pastikan
+                    glitch musnah tanpa sisa.
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <div
+                  class="image-wrapper stagger-el stagger-delay-3"
+                  style="border-radius: 50px 10px 50px 10px"
+                >
+                  <img
+                    src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&q=80&w=800"
+                    alt="Cyberpunk Matrix Data"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 4: 2 Dimensi -->
+        <div class="slide-container" id="slide4">
+          <div class="presenter-badge">
+            <i class="fa-solid fa-users"></i> MUHAMMAD HAIKAL A. & FAKHROL REZY
+          </div>
+          <h2 class="slide-title stagger-el stagger-delay-1">
+            2 Dimensi Kerusakan PC
+          </h2>
+          <div class="content-area">
+            <div class="two-column tiled">
+              <div
+                class="blob-box stagger-el stagger-delay-2"
+                style="
+                  border-color: #00f0ff;
+                  border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+                  padding: 40px;
+                "
+              >
+                <h3
+                  style="
+                    color: #00f0ff;
+                    font-size: 45px;
+                    text-shadow: 2px 2px 0 #000;
+                  "
+                >
+                  FISIK / MESIN
+                </h3>
+                <p style="color: #fff; margin-top: 15px">
+                  Dunia Hardware. Kasat mata, bisa dipegang, bisa kebakar.
+                </p>
+                <ul style="text-align: left; width: 100%; margin-top: 20px">
+                  <li>Kelistrikan & Komponen Mati</li>
+                  <li>Konektor Kendor / Berdebu</li>
+                  <li>Suhu Overheat Extrim</li>
+                </ul>
+              </div>
+              <div
+                class="blob-box stagger-el stagger-delay-3"
+                style="
+                  border-color: #e0ff00;
+                  border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+                  padding: 40px;
+                "
+              >
+                <h3
+                  style="
+                    color: #e0ff00;
+                    font-size: 45px;
+                    text-shadow: 2px 2px 0 #000;
+                  "
+                >
+                  SISTEM / DATA
+                </h3>
+                <p style="color: #fff; margin-top: 15px">
+                  Dunia Software. Ada di dalam layar, berupa logic error.
+                </p>
+                <ul style="text-align: left; width: 100%; margin-top: 20px">
+                  <li>OS Windows File Corrupt</li>
+                  <li>Driver Hardware Bentrok</li>
+                  <li>Serangan Virus Jahat (Malware)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 5: Title Hardware -->
+        <div class="slide-container" id="slide5">
+          <div class="presenter-badge">
+            <i class="fa-solid fa-users"></i> ARIF IRAWAN & ZIKIR AZIZI
+          </div>
+          <div class="section-title-layout">
+            <div
+              class="chaos-box alt-1 stagger-el stagger-delay-1"
+              style="transform: rotate(2deg) scale(1.1); border-width: 8px"
+            >
+              <p
+                class="subtitle stagger-el stagger-delay-2"
+                style="
+                  color: #e2e8f0;
+                  text-shadow: none;
+                  margin-bottom: 20px;
+                  background: none;
+                "
+              >
+                // MENGATASI MASALAH FISIK & KOMPONEN //
+              </p>
+              <h2
+                class="glitch-anim stagger-el stagger-delay-3"
+                style="font-size: 90px"
+              >
+                ZONE: HARDWARE
+              </h2>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 6: Mati Total -->
+        <div class="slide-container" id="slide6">
+          <div class="presenter-badge">
+            <i class="fa-solid fa-users"></i> NAUFAL MUZAKKI & AZMI AZIZ
+          </div>
+          <h2
+            class="slide-title stagger-el stagger-delay-1"
+            style="border-color: #ff007c"
+          >
+            Hardware: Mati Total
+          </h2>
+          <div class="content-area">
+            <div class="two-column">
+              <div class="chaos-box alt-1 stagger-el stagger-delay-2">
+                <p
+                  style="
+                    color: #e0ff00;
+                    font-family: &quot;Share Tech Mono&quot;;
+                  "
+                >
+                  Gejala: PC Ditekan Tombol, Diam Saja.
+                </p>
+                <ul>
+                  <li class="stagger-el stagger-delay-3">
+                    Pastikan arus listrik rumah aman.
+                  </li>
+                  <li class="stagger-el stagger-delay-4">
+                    Tersangka utama:
+                    <span class="tech-tip"
+                      >PSU<span class="tip-box"
+                        ><span class="tip-title">Power Supply Unit</span>Kotak
+                        pengubah arus listrik PLN menjadi daya (DC) untuk
+                        komputer. Jika jebol, mesin lumpuh total.</span
+                      ></span
+                    >. Pastikan switch ON.
+                  </li>
+                  <li class="stagger-el stagger-delay-5">
+                    Gunakan penciuman: Jika bau gosong, komponen terbakar.
+                  </li>
+                  <li class="stagger-el stagger-delay-5">
+                    Tersangka lain:
+                    <span class="tech-tip"
+                      >Baterai CMOS<span class="tip-box"
+                        ><span class="tip-title">Baterai CMOS</span>Baterai
+                        kancing di Motherboard. Kadang PC menolak menyala jika
+                        daya baterai ini kosong.</span
+                      ></span
+                    >
+                    habis.
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <div
+                  class="image-wrapper stagger-el stagger-delay-3"
+                  style="border-radius: 50%"
+                >
+                  <img
+                    src="https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&q=80&w=800"
+                    alt="PC Internal Components"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 7: Overheat -->
+        <div class="slide-container" id="slide7">
+          <div class="presenter-badge">
+            <i class="fa-solid fa-users"></i> RAISUL IKRAM & FERNANDA PUTRA
+          </div>
+          <h2 class="slide-title stagger-el stagger-delay-1">
+            Hardware: Suhu Neraka
+          </h2>
+          <div class="content-area">
+            <div class="two-column highlight-numbers-layout">
+              <div
+                class="blob-box stagger-el stagger-delay-2"
+                style="
+                  border-color: #ff007c;
+                  box-shadow: inset 0 0 50px rgba(255, 0, 124, 0.5);
+                "
+              >
+                <div class="number glitch-anim">90°C</div>
+                <div class="number-label">CRITICAL TEMP_</div>
+              </div>
+              <div class="chaos-box alt-2 stagger-el stagger-delay-3">
+                <h3 style="color: #00f0ff; margin-bottom: 15px">
+                  Thermal Throttling
+                </h3>
+                <p>
+                  Saat suhu mencapai titik kritis, PC menurunkan performa
+                  (lemot) lalu mematikan diri mendadak untuk melindungi prosesor
+                  dari pelelehan.
+                </p>
+                <p
+                  class="stagger-el stagger-delay-4"
+                  style="color: #ff007c; margin-top: 20px"
+                >
+                  <strong>> Solusi:</strong> Bersihkan heatsink dari debu. Wajib
+                  ganti
+                  <span class="tech-tip"
+                    >Thermal Paste<span class="tip-box"
+                      ><span class="tip-title">Pasta Pendingin</span>Cairan
+                      konduktor antara CPU dan Heatsink pendingin. Jika
+                      mengering jadi seperti semen, PC overheat.</span
+                    ></span
+                  >
+                  secara rutin.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 8: Title Software -->
+        <div class="slide-container" id="slide8">
+          <div class="presenter-badge">
+            <i class="fa-solid fa-users"></i> ILHAM ALGIPARI & MAULANA GUNEDI
+          </div>
+          <div class="section-title-layout">
+            <div
+              class="chaos-box alt-3 stagger-el stagger-delay-1"
+              style="transform: rotate(-2deg) scale(1.1); border-width: 8px"
+            >
+              <p
+                class="subtitle stagger-el stagger-delay-2"
+                style="color: #030305; background: #39ff14; margin-bottom: 20px"
+              >
+                // MENGATASI GLITCH SISTEM & VIRUS //
+              </p>
+              <h2
+                class="glitch-anim stagger-el stagger-delay-3"
+                style="
+                  font-size: 90px;
+                  text-shadow:
+                    5px 0 0 rgba(224, 255, 0, 0.8),
+                    -5px 0 0 rgba(0, 240, 255, 0.8);
+                "
+              >
+                ZONE: SOFTWARE
+              </h2>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 9: BSOD -->
+        <div class="slide-container bleed-image-layout" id="slide9">
+          <div
+            class="presenter-badge"
+            style="top: 20px; left: 20px; z-index: 100"
+          >
+            <i class="fa-solid fa-users"></i> ARJONI AMIN. L & AHMAD DAYURNI
+          </div>
+          <div class="content-container">
+            <h2
+              class="slide-title stagger-el stagger-delay-1"
+              style="transform: rotate(0deg); margin-top: 20px"
+            >
+              Software: Layar Biru
+            </h2>
+            <div class="content-area">
+              <div
+                class="bleed-text-side chaos-box alt-2 stagger-el stagger-delay-2"
+              >
+                <p
+                  style="
+                    color: #ff007c;
+                    font-family: &quot;Share Tech Mono&quot;;
+                    margin-bottom: 20px;
+                    font-size: 32px;
+                  "
+                >
+                  > Teror Fatal Error.
+                </p>
+                <ul>
+                  <li class="stagger-el stagger-delay-3">
+                    <span class="tech-tip"
+                      >BSOD<span class="tip-box"
+                        ><span class="tip-title">Blue Screen of Death</span
+                        >Layar biru penuh teks stop-code. Pertahanan diri
+                        Windows saat menemukan error kritis.</span
+                      ></span
+                    >
+                    muncul tiba-tiba.
+                  </li>
+                  <li class="stagger-el stagger-delay-4">
+                    Penyebab 1:
+                    <span class="tech-tip"
+                      >Driver<span class="tip-box"
+                        ><span class="tip-title">Device Driver</span>Software
+                        jembatan agar OS paham cara bicara dengan hardware.
+                        Driver VGA rusak sering memicu BSOD.</span
+                      ></span
+                    >
+                    VGA bentrok.
+                  </li>
+                  <li class="stagger-el stagger-delay-5">
+                    Penyebab 2: File OS corrupt karena listrik mati mendadak.
+                  </li>
+                  <li class="stagger-el stagger-delay-5">
+                    Penyebab 3: Adanya
+                    <span class="tech-tip"
+                      >Bad Sector<span class="tip-box"
+                        ><span class="tip-title">Bad Sector</span>Blok memori
+                        fisik di HDD/SSD yang rusak. Jika file sistem ada di
+                        area ini, sistem hang.</span
+                      ></span
+                    >
+                    pada ruang penyimpanan.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="image-container stagger-el stagger-delay-3">
+            <img
+              class="bleed-image-side"
+              src="https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?auto=format&fit=crop&q=80&w=800"
+              alt="Glitch Screen"
+            />
+          </div>
+        </div>
+
+        <!-- Slide 10: Virus & Lemot -->
+        <div class="slide-container" id="slide10">
+          <div class="presenter-badge">
+            <i class="fa-solid fa-users"></i> NASAR ILHAMDI & TIO ARAFAT
+          </div>
+          <h2 class="slide-title stagger-el stagger-delay-1">
+            Software: Anomali Misterius
+          </h2>
+          <div class="content-area">
+            <p
+              class="subtitle stagger-el stagger-delay-2"
+              style="
+                text-align: center;
+                width: 100%;
+                margin-bottom: 40px;
+                background: none;
+              "
+            >
+              // CPU 100% Usage Tanpa Sebab //
+            </p>
+            <div class="tiled-content">
+              <div class="tile chaos-box stagger-el stagger-delay-3">
+                <div class="icon"><i class="fa-solid fa-bug"></i></div>
+                <h3 style="color: #ff007c; font-size: 28px">Malware Siluman</h3>
+                <p>
+                  PC super lambat karena virus diam-diam menambang kripto di
+                  background.
+                </p>
+              </div>
+              <div class="tile chaos-box alt-1 stagger-el stagger-delay-4">
+                <div class="icon" style="color: #e0ff00">
+                  <i class="fa-solid fa-boxes-packing"></i>
+                </div>
+                <h3 style="color: #e0ff00; font-size: 28px">Bloatware</h3>
+                <p>
+                  Terlalu banyak aplikasi berjalan saat startup. PC sesak nafas
+                  di awal.
+                </p>
+              </div>
+              <div class="tile chaos-box alt-2 stagger-el stagger-delay-5">
+                <div class="icon" style="color: #39ff14">
+                  <i class="fa-solid fa-user-ninja"></i>
+                </div>
+                <h3 style="color: #00f0ff; font-size: 28px">Taktik Ninja</h3>
+                <p>
+                  Gunakan
+                  <span class="tech-tip"
+                    >Safe Mode<span class="tip-box"
+                      ><span class="tip-title">Safe Mode Windows</span>Hanya
+                      memuat driver dasar. Virus tidak ikut jalan di mode ini,
+                      mempermudah pemusnahan.</span
+                    ></span
+                  >
+                  untuk memindai tanpa perlawanan virus.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 11: Title Case Study -->
+        <div class="slide-container" id="slide11">
+          <div class="presenter-badge">
+            <i class="fa-solid fa-users"></i> MUHAMMAD AHKMUL & M. RIFQI
+            DARMAWAN
+          </div>
+          <div class="section-title-layout">
+            <div
+              class="chaos-box alt-1 stagger-el stagger-delay-1"
+              style="transform: rotate(2deg) scale(1.1); border-width: 8px"
+            >
+              <p
+                class="subtitle stagger-el stagger-delay-2"
+                style="
+                  color: #e2e8f0;
+                  text-shadow: none;
+                  margin-bottom: 20px;
+                  background: none;
+                "
+              >
+                // MENGUJI LOGIKA DETEKTIF //
+              </p>
+              <h2
+                class="glitch-anim stagger-el stagger-delay-3"
+                style="font-size: 80px"
+              >
+                ZONE: STUDI KASUS
+              </h2>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 12: Case 1 -->
+        <div class="slide-container" id="slide12">
+          <div class="presenter-badge">
+            <i class="fa-solid fa-users"></i> SALMAN AL-FARISI
+          </div>
+          <h2 class="slide-title stagger-el stagger-delay-1">
+            Case #1: "Phantom Restart"
+          </h2>
+          <div class="content-area">
+            <p
+              class="subtitle stagger-el stagger-delay-2"
+              style="margin-bottom: 20px; font-size: 24px"
+            >
+              Gejala: Mengetik biasa normal. Saat buka Game berat, PC langsung
+              Restart!
+            </p>
+            <div class="two-column tiled">
+              <div class="chaos-box alt-3 stagger-el stagger-delay-3">
+                <h3 style="color: #39ff14">Skenario 1: Hardware</h3>
+                <ul>
+                  <li>
+                    <strong>Suhu Kritis:</strong> Saat beban rendering tinggi,
+                    CPU kepanasan ekstrim = restart paksa.
+                  </li>
+                  <li>
+                    <strong>PSU Lemah:</strong> Terjadi Voltage Drop karena daya
+                    tak kuat menyuplai kartu grafis saat kerja keras.
+                  </li>
+                </ul>
+              </div>
+              <div class="chaos-box alt-1 stagger-el stagger-delay-4">
+                <h3 style="color: #00f0ff">Skenario 2: Software</h3>
+                <ul>
+                  <li>
+                    <strong>Driver Bug:</strong> Kesalahan koding pada software
+                    grafis menyebabkan benturan sistem (crash) seketika.
+                  </li>
+                  <li>
+                    <strong>Bad Sector:</strong> File aset game besar berada di
+                    area disk rusak. Saat dibaca = sistem gagal.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 13: Case 2 -->
+        <div class="slide-container" id="slide13">
+          <div class="presenter-badge">
+            <i class="fa-solid fa-users"></i> KELOMPOK 2 (FULL TEAM)
+          </div>
+          <h2 class="slide-title stagger-el stagger-delay-1">
+            Case #2: "The Jet Engine"
+          </h2>
+          <div class="content-area">
+            <div class="two-column">
+              <div class="chaos-box alt-2 stagger-el stagger-delay-2">
+                <p
+                  style="
+                    color: #00f0ff;
+                    font-family: &quot;Share Tech Mono&quot;;
+                  "
+                >
+                  Penyelidikan Gejala:
+                </p>
+                <ul>
+                  <li class="stagger-el stagger-delay-3">
+                    Tombol Power ditekan, mesin nyala.
+                  </li>
+                  <li class="stagger-el stagger-delay-4">
+                    Layar monitor tetap hitam pekat (No Signal).
+                  </li>
+                  <li class="stagger-el stagger-delay-4">
+                    Kipas PC meraung 100% seperti mesin jet!
+                  </li>
+                  <li class="stagger-el stagger-delay-5">
+                    <strong>Diagnosa:</strong> Sistem gagal POST (Power-On
+                    Self-Test).
+                  </li>
+                  <li class="stagger-el stagger-delay-5">
+                    <strong>Eksekusi:</strong> Cabut dan pasang ulang
+                    <span class="tech-tip"
+                      >RAM<span class="tip-box"
+                        ><span class="tip-title"
+                          >RAM (Random Access Memory)</span
+                        >Pusat pertukaran data aktif. Jika kaki kuningan RAM
+                        kotor debu, motherboard membeku sebelum memunculkan
+                        gambar.</span
+                      ></span
+                    >. ATAU cek kabel power pin PCIe di VGA Card.
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <div
+                  class="image-wrapper stagger-el stagger-delay-3"
+                  style="transform: rotate(-2deg); border-width: 6px"
+                >
+                  <img
+                    src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=800"
+                    alt="Frustrated PC Server"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 14: Trio Pencegahan -->
+        <div class="slide-container" id="slide14">
+          <div class="presenter-badge">
+            <i class="fa-solid fa-users"></i> KELOMPOK 2 (FULL TEAM)
+          </div>
+          <h2 class="slide-title stagger-el stagger-delay-1">
+            Trio Pencegahan Glitch
+          </h2>
+          <div class="content-area">
+            <div class="tiled-content">
+              <div class="image-tile chaos-box stagger-el stagger-delay-2">
+                <div
+                  class="image-wrapper"
+                  style="border-color: #ff007c; box-shadow: 6px 6px 0px #00f0ff"
+                >
+                  <img
+                    src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&q=80&w=800"
+                    alt="Hardware Cleaning"
+                  />
+                </div>
+                <h3 style="color: #ff007c; font-size: 24px; margin: 15px 0">
+                  [1] BERSIH FISIK
+                </h3>
+                <p style="font-size: 20px">
+                  Kuas debu heatsink & lancarkan sirkulasi udara (airflow) dalam
+                  casing.
+                </p>
+              </div>
+              <div
+                class="image-tile chaos-box alt-2 stagger-el stagger-delay-3"
+              >
+                <div
+                  class="image-wrapper"
+                  style="border-color: #e0ff00; box-shadow: 6px 6px 0px #ff007c"
+                >
+                  <img
+                    src="https://images.unsplash.com/photo-1563206767-5b18f218e8de?auto=format&fit=crop&q=80&w=800"
+                    alt="Software Update Security"
+                  />
+                </div>
+                <h3 style="color: #00f0ff; font-size: 24px; margin: 15px 0">
+                  [2] UPDATE OS
+                </h3>
+                <p style="font-size: 20px">
+                  Tutup celah keamanan (Patch) & bug driver agar hardware dan
+                  software rukun.
+                </p>
+              </div>
+              <div
+                class="image-tile chaos-box alt-3 stagger-el stagger-delay-4"
+              >
+                <div
+                  class="image-wrapper"
+                  style="border-color: #39ff14; box-shadow: 6px 6px 0px #e0ff00"
+                >
+                  <img
+                    src="https://images.unsplash.com/photo-1614064641913-6b110b656242?auto=format&fit=crop&q=80&w=800"
+                    alt="Cloud Data Server Backup"
+                  />
+                </div>
+                <h3 style="color: #e0ff00; font-size: 24px; margin: 15px 0">
+                  [3] BACKUP DATA
+                </h3>
+                <p style="font-size: 20px">
+                  Gandakan file super penting ke Cloud Storage / SSD Eksternal
+                  rutin tiap minggu.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 15: Q&A Layout -->
+        <div class="slide-container" id="slide15">
+          <div class="presenter-badge">
+            <i class="fa-solid fa-users"></i> KELOMPOK 2 (FULL TEAM)
+          </div>
+          <div
+            class="qa-layout blob-box stagger-el stagger-delay-1"
+            style="
+              border-radius: 50% 20% 50% 20%;
+              padding: 80px;
+              width: 80%;
+              background-color: rgba(5, 5, 8, 0.9);
+            "
+          >
+            <h2
+              class="glitch-anim stagger-el stagger-delay-2"
+              style="
+                font-size: 100px;
+                color: #ff007c;
+                text-shadow: 6px 6px 0px #00f0ff;
+              "
+            >
+              SYSTEM READY!
+            </h2>
+            <p
+              class="stagger-el stagger-delay-3"
+              style="
+                color: #e2e8f0;
+                margin: 30px 0;
+                font-size: 30px;
+                font-weight: bold;
+              "
+            >
+              ( Arahkan Kursor ke teks bergaris bawah untuk glosarium rahasia )
+            </p>
+            <div
+              class="stagger-el stagger-delay-4"
+              style="
+                color: #030305;
+                background: #e0ff00;
+                font-size: 36px;
+                display: inline-block;
+                padding: 20px 60px;
+                font-family: &quot;Share Tech Mono&quot;, monospace;
+                border: 6px solid #333;
+                box-shadow: 15px 15px 0px #00f0ff;
+                transform: skewX(-15deg);
+                margin-top: 30px;
+              "
+            >
+              INITIATE Q&A_
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- End Presentation Area -->
+
+      <!-- Navigation Buttons -->
+      <div id="ui-controls">
+        <button class="btn-ui" onclick="prevSlide()" id="btn-prev">
+          <i class="fa-solid fa-chevron-left"></i> PREV
+        </button>
+        <button class="btn-ui" onclick="nextSlide()" id="btn-next">
+          NEXT <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+    <!-- End App Wrapper -->
+
+    <!-- ==========================================================================
+     JAVASCRIPT: MOTION LOGIC, NAVIGATION, & FULLSCREEN SCALE
+     ========================================================================== -->
+    <script>
+      // 1. Navigation Logic
+      let currentSlide = 0;
+      const slides = document.querySelectorAll(".slide-container");
+      const slideCounter = document.getElementById("slide-counter");
+
+      function showSlide(index) {
+        // Protect bounds
+        if (index < 0) index = 0;
+        if (index >= slides.length) index = slides.length - 1;
+        currentSlide = index;
+
+        // Reset and Trigger Animations
+        slides.forEach((slide, i) => {
+          if (i === currentSlide) {
+            slide.classList.add("active");
+          } else {
+            slide.classList.remove("active");
+          }
+        });
+
+        slideCounter.innerText = `${currentSlide + 1} / ${slides.length}`;
+      }
+
+      function nextSlide() {
+        if (currentSlide < slides.length - 1) showSlide(currentSlide + 1);
+      }
+
+      function prevSlide() {
+        if (currentSlide > 0) showSlide(currentSlide - 1);
+      }
+
+      // Keyboard Navigation
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+          nextSlide();
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          prevSlide();
+        }
+      });
+
+      // 2. Fullscreen Scaling Logic (To keep 1280x720 aspect ratio perfect on any monitor)
+      function scalePresentation() {
+        const wrapper = document.getElementById("app-wrapper");
+        const presentation = document.getElementById("presentation-area");
+
+        const wrapperWidth = wrapper.clientWidth;
+        const wrapperHeight = wrapper.clientHeight;
+
+        // Target dimensions
+        const targetWidth = 1280;
+        const targetHeight = 720;
+
+        // Calculate scale factor (fit to screen, maintaining aspect ratio)
+        const scaleX = wrapperWidth / targetWidth;
+        const scaleY = wrapperHeight / targetHeight;
+        const scale = Math.min(scaleX, scaleY) * 0.95; // 0.95 gives a tiny bit of breathing room
+
+        presentation.style.transform = `scale(${scale})`;
+      }
+
+      // Call on load and resize
+      window.addEventListener("load", scalePresentation);
+      window.addEventListener("resize", scalePresentation);
+
+      // 3. Fullscreen Toggle API
+      function toggleFullscreen() {
+        const appWrapper = document.getElementById("app-wrapper");
+        const btnIcon = document.querySelector("#fullscreen-btn i");
+
+        if (!document.fullscreenElement) {
+          appWrapper.requestFullscreen().catch((err) => {
+            alert(`Error attempting to enable fullscreen: ${err.message}`);
+          });
+          btnIcon.classList.remove("fa-expand");
+          btnIcon.classList.add("fa-compress");
+        } else {
+          document.exitFullscreen();
+          btnIcon.classList.remove("fa-compress");
+          btnIcon.classList.add("fa-expand");
+        }
+      }
+
+      // Handle Esc key exiting fullscreen to update icon
+      document.addEventListener("fullscreenchange", () => {
+        const btnIcon = document.querySelector("#fullscreen-btn i");
+        if (!document.fullscreenElement) {
+          btnIcon.classList.remove("fa-compress");
+          btnIcon.classList.add("fa-expand");
+        }
+        // Small delay to recalculate scale after fullscreen transition
+        setTimeout(scalePresentation, 100);
+      });
+
+      // Initialize first slide
+      showSlide(0);
+    </script>
+  </body>
+</html>
+```
